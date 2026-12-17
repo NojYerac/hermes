@@ -57,6 +57,8 @@ ARG PROTOC_GEN_GO_VERSION
 ARG PROTOC_GEN_GO_GRPC_VERSION
 ARG MOCKERY_VERSION
 
+RUN apk add --no-cache gcc
+
 # Copy the compiled bridge binary from the builder stage.
 COPY --from=builder /hermes-bridge /go/bin/hermes-bridge
 # Copy the installed tools from the builder stage.
