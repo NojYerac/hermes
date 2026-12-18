@@ -22,6 +22,8 @@ COPY . .
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /hermes-bridge ./cmd/hermes-bridge
 
 # ─── Stage 2: runtime image ──────────────────────────────────────────────────
+
+FROM golang:${GO_VERSION}-alpine
 # Re-declare ARGs so they are in scope for this stage.
 ARG GO_VERSION
 ARG GINKGO_VERSION
@@ -48,27 +50,8 @@ RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@${PROTOC_GEN_GO_VERS
 # Mock generation.
 RUN go install github.com/vektra/mockery/v2@${MOCKERY_VERSION}
 
-FROM golang:${GO_VERSION}-alpine
-
-# Propagate build args into the stage environment for use in RUN commands.
-ARG GINKGO_VERSION
-ARG GOLANGCI_LINT_VERSION
-ARG PROTOC_GEN_GO_VERSION
-ARG PROTOC_GEN_GO_GRPC_VERSION
-ARG MOCKERY_VERSION
-
-RUN apk add --no-cache gcc
-
 # Copy the compiled bridge binary from the builder stage.
 COPY --from=builder /hermes-bridge /go/bin/hermes-bridge
-# Copy the installed tools from the builder stage.
-COPY --from=builder \
-    /go/bin/ginkgo \
-    /go/bin/golangci-lint \
-    /go/bin/protoc-gen-go \
-    /go/bin/protoc-gen-go-grpc \
-    /go/bin/mockery \
-    /go/bin/
 
 # Create a non-root user and pre-create the Go cache directories so they are
 # owned by that user before the volume mounts are applied at runtime.
